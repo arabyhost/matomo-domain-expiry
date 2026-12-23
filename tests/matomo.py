@@ -41,13 +41,14 @@ class Browser:
         self.web = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         self.page = self.address = ""
 
-    def open(self, address, data=None):
+    def open(self, address, data=None, refused=False):
         body = urllib.parse.urlencode(data).encode() if data is not None else None
         try:
             with self.web.open(urllib.parse.urljoin(self.address or SITE + "/", address), body, timeout=120) as answer:
                 self.address, self.page = answer.geturl(), answer.read().decode()
         except urllib.error.HTTPError as e:
-            check(f"{address} opens", False, (e.code, words(e.read().decode())[:1500]))
+            self.page = e.read().decode()
+            check(f"{address} opens", refused, (e.code, words(self.page)[:1500]))
         return self.page
 
     def submit(self, **fields):
@@ -129,8 +130,11 @@ def api(self, method, **parameters):
     if getattr(self, "token", None):
         data["token_auth"] = self.token
     request = urllib.request.Request(f"{SITE}/index.php", urllib.parse.urlencode(data).encode())
-    with urllib.request.urlopen(request, timeout=120) as answer:
-        text = answer.read().decode()
+    try:
+        with urllib.request.urlopen(request, timeout=120) as answer:
+            text = answer.read().decode()
+    except urllib.error.HTTPError as e:
+        text = e.read().decode()
     try:
         return json.loads(text)
     except ValueError:
