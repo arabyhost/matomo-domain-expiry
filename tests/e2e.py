@@ -40,6 +40,9 @@ class Registry(http.server.BaseHTTPRequestHandler):
         name = self.path.rsplit("/domain/", 1)[-1]
         if name in down:
             return self.answer(503, {})
+        if name == "co.uk":  # as Nominet does: an answer, but no date
+            return self.answer(200, {"objectClassName": "domain", "ldhName": name, "events": [
+                {"eventAction": "last update of RDAP database", "eventDate": "2026-01-01T00:00:00Z"}]})
         if name in ends:
             return self.answer(200, {"objectClassName": "domain", "ldhName": name, "events": [
                 {"eventAction": "registration", "eventDate": "2001-01-01T00:00:00Z"},

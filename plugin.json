@@ -1,7 +1,7 @@
 {
     "name": "DomainExpiry",
     "description": "Warns you by email before the domain or the SSL certificate of a website in Matomo expires, and lists the dates of all of them.",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "theme": false,
     "require": {
         "matomo": ">=5.0.0-b1,<7.0.0-b1",

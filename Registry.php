@@ -43,7 +43,10 @@ class Registry
             return ['domain' => null, 'expires' => null, 'note' => 'unpublished'];
         }
 
-        // shop.example.co.uk: first co.uk, which is nobody's domain, then example.co.uk.
+        $found = ['domain' => null, 'expires' => null, 'note' => 'unknown'];
+
+        // shop.example.co.uk: first co.uk, which is nobody's domain, then example.co.uk. Some registries answer for co.uk
+        // too, without a date, so an answer like that is only taken when no longer name has one.
         for ($take = 2; $take <= min(count($labels), 4); $take++) {
             $domain = implode('.', array_slice($labels, -$take));
 
@@ -60,15 +63,13 @@ class Registry
                     }
                 }
 
-                return ['domain' => $domain, 'expires' => null, 'note' => 'unpublished'];
-            }
-
-            if (!in_array($answer['status'], [200, 400, 404, 422], true)) {
+                $found = ['domain' => $domain, 'expires' => null, 'note' => 'unpublished'];
+            } elseif (!in_array($answer['status'], [200, 400, 404, 422], true)) {
                 return ['domain' => null, 'expires' => null, 'note' => 'unreachable'];
             }
         }
 
-        return ['domain' => null, 'expires' => null, 'note' => 'unknown'];
+        return $found;
     }
 
     /** @return array<string, string> the ending and its registry's address */
