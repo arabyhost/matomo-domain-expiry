@@ -1,0 +1,32 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  matomo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["5.8", "5.14", "6.0"]
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker pull -q "matomo:${{ matrix.version }}" & docker pull -q mariadb:11 & wait
+      - run: python3 tests/e2e.py "${{ matrix.version }}"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          python3 -m json.tool plugin.json > /dev/null
+          for language in lang/*.json; do python3 -m json.tool "$language" > /dev/null; done
+          docker run --rm -v "$PWD:/p" -w /p php:7.4-cli sh -c 'find . -name "*.php" -exec php -l {} \;'
+          docker run --rm -v "$PWD:/p" -w /p php:8.5-cli sh -c 'find . -name "*.php" -exec php -l {} \;'

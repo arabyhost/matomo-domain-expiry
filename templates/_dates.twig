@@ -1,0 +1,44 @@
+{# rows, and wide: the page's own table #}
+{% macro date(row, what) %}
+    {% if row[what ~ '_days'] is null %}
+        <span class="expiryNone">{{ ('DomainExpiry_Note_' ~ what ~ '_' ~ row[what ~ '_note'])|translate }}</span>
+    {% else %}
+        <strong class="expiry{{ row[what ~ '_state']|capitalize }}">
+            {%- if row[what ~ '_days'] < 0 %}{{ 'DomainExpiry_Expired'|translate }}
+            {%- elseif row[what ~ '_days'] == 0 %}{{ 'DomainExpiry_Today'|translate }}
+            {%- elseif row[what ~ '_days'] == 1 %}{{ 'DomainExpiry_OneDay'|translate }}
+            {%- else %}{{ 'DomainExpiry_Days'|translate(row[what ~ '_days']) }}{% endif -%}
+        </strong>
+        <span class="expiryDate">{{ row[what ~ '_date'] }}</span>
+    {% endif %}
+{% endmacro %}
+{% import _self as show %}
+<style>
+.expiryTable { width: 100%; }
+.expiryTable td { vertical-align: top; }
+.expiryTable .expiryName { overflow-wrap: anywhere; }
+.expiryTable strong { display: block; font-weight: 600; }
+.expirySoon { color: #a34a00; }
+.expiryExpired { color: #c4141b; }
+.expiryDate, .expiryNone { color: #5c5c5c; font-size: 13px; }
+</style>
+<table class="entityTable dataTable expiryTable">
+    <thead>
+        <tr>
+            <th>{{ 'DomainExpiry_Address'|translate }}</th>
+            <th>{{ 'DomainExpiry_Domain'|translate }}</th>
+            <th>{{ 'DomainExpiry_Certificate'|translate }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+            <tr>
+                <td class="expiryName">{{ row.host }}</td>
+                <td>{{ show.date(row, 'domain') }}</td>
+                <td>{{ show.date(row, 'certificate') }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">{{ 'DomainExpiry_NoAddress'|translate }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>

@@ -1,0 +1,12 @@
+<h2>{{ 'DomainExpiry_EmailTitle'|translate }}</h2>
+<ul>
+{% for one in news %}
+    <li>
+        <strong>{{ one.name }}</strong>:
+        {% set text = 'DomainExpiry_Email_' ~ one.what ~ (one.days < 0 ? '_expired' : '_soon') %}
+        {{ text|translate(one.date) }}
+    </li>
+{% endfor %}
+</ul>
+<p>{{ 'DomainExpiry_EmailWhatToDo'|translate }}</p>
+<p><a href="{{ address|e('html_attr') }}">{{ 'DomainExpiry_EmailLink'|translate }}</a></p>

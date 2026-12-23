@@ -1,0 +1,31 @@
+{
+    "name": "DomainExpiry",
+    "description": "Warns you by email before the domain or the SSL certificate of a website in Matomo expires, and lists the dates of all of them.",
+    "version": "1.0.0",
+    "theme": false,
+    "require": {
+        "matomo": ">=5.0.0-b1,<7.0.0-b1",
+        "php": ">=7.4.0"
+    },
+    "authors": [
+        {
+            "name": "ArabyHost",
+            "email": "support@arabyhost.com",
+            "homepage": "https://arabyhost.com/en/"
+        }
+    ],
+    "support": {
+        "email": "support@arabyhost.com",
+        "issues": "https://github.com/arabyhost/matomo-domain-expiry/issues",
+        "source": "https://github.com/arabyhost/matomo-domain-expiry",
+        "docs": "https://arabyhost.com/en/guides/domain-expiry-monitoring/"
+    },
+    "homepage": "https://arabyhost.com/en/guides/domain-expiry-monitoring/",
+    "license": "GPL-3.0+",
+    "keywords": ["domain", "ssl", "certificate", "expiry", "expiration", "monitoring", "alerts", "rdap", "whois"],
+    "category": "insights",
+    "wordpress-compatible": false,
+    "archive": {
+        "exclude": ["/.github", "/tests"]
+    }
+}
