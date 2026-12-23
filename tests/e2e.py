@@ -27,7 +27,7 @@ DAY = 86400
 now = int(time.time())
 ends = {"example.co.uk": now + 9 * DAY + 600, "example.org": now + 200 * DAY, "example.net": now + 100 * DAY}
 down = set()
-asked, mails = [], []
+asked, mails, full = [], [], []
 
 
 class Registry(http.server.BaseHTTPRequestHandler):
@@ -70,7 +70,7 @@ class Mail(socketserver.StreamRequestHandler):
                 while (part := self.rfile.readline()) not in (b".\r\n", b""):
                     text += part
                 mails.append(email.message_from_bytes(text, policy=email.policy.default))
-            say("221 bye" if line.upper() == "QUIT" else "250 ok")
+            say("221 bye" if line.upper() == "QUIT" else "550 no" if full and line.upper().startswith("RCPT") else "250 ok")
             if line.upper() == "QUIT":
                 break
 
@@ -97,7 +97,7 @@ def night():
     """What Matomo does every night."""
     mails.clear()
     asked.clear()
-    print("  ", console("scheduled-tasks:run", "Piwik\\Plugins\\DomainExpiry\\Tasks.check", "--force")[-300:])
+    print("  ", console("scheduled-tasks:run", "Piwik\\Plugins\\DomainExpiry\\Tasks.check", "--force")[-600:])
     return mails[:]
 
 
@@ -116,6 +116,7 @@ shop, www, blog = website("shop.example.co.uk", 80), website("www.example.org", 
 
 sara = matomo.start(sys.argv[1] if len(sys.argv) > 1 else "latest", "DomainExpiry", NAMES)
 matomo.config("DomainExpiry", registries=f"http://host.docker.internal:{registry}/dns.json")
+matomo.config("General", noreply_email_address="matomo@example.org")
 matomo.config("mail", transport="smtp", host="host.docker.internal", port=post)
 sara.api("SitesManager.updateSite", idSite=1, **{"urls[0]": f"https://shop.example.co.uk:{shop}", "urls[1]": f"https://www.example.org:{www}",
                                                  "urls[2]": f"https://blog.example.org:{blog}/de/"})
@@ -131,18 +132,22 @@ rows = dates()
 check("a new website waits for its first night", set(rows) == set(NAMES[:3]) and all(r["domain_note"] == "waiting" for r in rows.values()), rows)
 
 # The first night
+full.append("the mail server takes nothing")
+check("an email that is refused", night() == [])
+full.clear()
+first = asked[:]
 got = night()
 rows = dates()
 print("  ", rows)
 day = lambda text: time.strftime("%Y-%m-%d", time.gmtime(text))
 check("the domain under co.uk is found", rows["shop.example.co.uk"]["domain"] == "example.co.uk" and rows["shop.example.co.uk"]["domain_expires"][:10] == day(ends["example.co.uk"]), rows)
-check("two names of one domain are asked for once", sum(a.endswith("/example.org") for a in asked) == 1 and rows["blog.example.org"]["domain"] == rows["www.example.org"]["domain"] == "example.org", asked)
+check("two names of one domain are asked for once", sum(a.endswith("/example.org") for a in first) == 1 and rows["blog.example.org"]["domain"] == rows["www.example.org"]["domain"] == "example.org", first)
 check("each address has the date of its own certificate", rows["www.example.org"]["certificate_expires"][:10] == day(now + 2 * DAY)
       and rows["blog.example.org"]["certificate_expires"][:10] == day(now + 60 * DAY), rows)
 other = dates(second)
 check("an IP address and a name inside a network are left out", set(other) == {"fine.example.net"}, other)
 check("a website that does not answer says so", other["fine.example.net"]["certificate_note"] == "none" and other["fine.example.net"]["domain_expires"], other)
-check("one email goes out", len(got) == 1 and got[0]["To"] == "sara@example.org", [str(m)[:600] for m in got])
+check("goes out the next night", len(got) == 1 and got[0]["To"] == "sara@example.org", [str(m)[:600] for m in got])
 text = got[0].get_body(("html", "plain")).get_content()
 print("  ", got[0]["Subject"], "|", matomo.words(text))
 check("about the two that end soon, and no other", "2 domains or SSL certificates" in got[0]["Subject"] and "example.co.uk" in text and "www.example.org" in text

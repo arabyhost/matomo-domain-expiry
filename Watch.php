@@ -9,7 +9,10 @@
 
 namespace Piwik\Plugins\DomainExpiry;
 
+use Exception;
+use Piwik\Container\StaticContainer;
 use Piwik\Date;
+use Piwik\Log\LoggerInterface;
 use Piwik\Mail;
 use Piwik\Piwik;
 use Piwik\SettingsPiwik;
@@ -205,7 +208,13 @@ class Watch
             $mail->addTo($person);
             $mail->setSubject($subject);
             $mail->setWrappedHtmlBody($view);
-            $sent = $mail->safeSend() !== false || $sent;
+
+            try {
+                $sent = $mail->send() !== false || $sent;
+            } catch (Exception $e) {
+                // What could not be sent is not marked as told, so the next night tries again.
+                StaticContainer::get(LoggerInterface::class)->warning('DomainExpiry could not send an email: {exception}', ['exception' => $e]);
+            }
         }
 
         return $sent;
