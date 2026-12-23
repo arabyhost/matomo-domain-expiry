@@ -16,6 +16,7 @@ use Piwik\Log\LoggerInterface;
 use Piwik\Mail;
 use Piwik\Piwik;
 use Piwik\SettingsPiwik;
+use Piwik\Translation\Translator;
 use Piwik\View;
 
 /**
@@ -196,11 +197,13 @@ class Watch
         $subject = count($news) > 1
             ? Piwik::translate('DomainExpiry_SubjectMany', count($news))
             : Piwik::translate('DomainExpiry_Subject' . ($first['days'] < 0 ? 'Expired' : 'Soon') . ucfirst($first['what']), [$first['name'], Date::factory($first['expires'])->getLocalized(Date::DATE_FORMAT_LONG)]);
+        $language = StaticContainer::get(Translator::class)->getCurrentLanguage();
         $sent = false;
 
         foreach ($people as $person) {
             $view = new View('@DomainExpiry/email');
             $view->news = $this->readable($news);
+            $view->direction = in_array($language, ['ar', 'fa', 'he', 'ur', 'ckb'], true) ? 'rtl' : 'ltr';
             $view->address = SettingsPiwik::getPiwikUrl() . 'index.php?module=DomainExpiry&action=index';
 
             $mail = new Mail();

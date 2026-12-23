@@ -1,15 +1,15 @@
-{# rows, and wide: the page's own table #}
+{# rows: what Watch::table() gives #}
 {% macro date(row, what) %}
     {% if row[what ~ '_days'] is null %}
-        <span class="expiryNone">{{ ('DomainExpiry_Note_' ~ what ~ '_' ~ row[what ~ '_note'])|translate }}</span>
+        <span class="expiryNone" dir="auto">{{ ('DomainExpiry_Note_' ~ what ~ '_' ~ row[what ~ '_note'])|translate }}</span>
     {% else %}
-        <strong class="expiry{{ row[what ~ '_state']|capitalize }}">
+        <strong class="expiry{{ row[what ~ '_state']|capitalize }}"><bdi>
             {%- if row[what ~ '_days'] < 0 %}{{ 'DomainExpiry_Expired'|translate }}
             {%- elseif row[what ~ '_days'] == 0 %}{{ 'DomainExpiry_Today'|translate }}
             {%- elseif row[what ~ '_days'] == 1 %}{{ 'DomainExpiry_OneDay'|translate }}
             {%- else %}{{ 'DomainExpiry_Days'|translate(row[what ~ '_days']) }}{% endif -%}
-        </strong>
-        <span class="expiryDate">{{ row[what ~ '_date'] }}</span>
+        </bdi></strong>
+        <bdi class="expiryDate">{{ row[what ~ '_date'] }}</bdi>
     {% endif %}
 {% endmacro %}
 {% import _self as show %}
@@ -25,9 +25,9 @@
 <table class="entityTable dataTable expiryTable">
     <thead>
         <tr>
-            <th>{{ 'DomainExpiry_Address'|translate }}</th>
-            <th>{{ 'DomainExpiry_Domain'|translate }}</th>
-            <th>{{ 'DomainExpiry_Certificate'|translate }}</th>
+            <th><bdi>{{ 'DomainExpiry_Address'|translate }}</bdi></th>
+            <th><bdi>{{ 'DomainExpiry_Domain'|translate }}</bdi></th>
+            <th><bdi>{{ 'DomainExpiry_Certificate'|translate }}</bdi></th>
         </tr>
     </thead>
     <tbody>
@@ -38,7 +38,7 @@
                 <td>{{ show.date(row, 'certificate') }}</td>
             </tr>
         {% else %}
-            <tr><td colspan="3">{{ 'DomainExpiry_NoAddress'|translate }}</td></tr>
+            <tr><td colspan="3" dir="auto">{{ 'DomainExpiry_NoAddress'|translate }}</td></tr>
         {% endfor %}
     </tbody>
 </table>

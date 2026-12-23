@@ -5,20 +5,20 @@
 {% block content %}
 <div class="card">
     <div class="card-content">
-        <h2 class="card-title">{{ title }}</h2>
-        <p>{{ 'DomainExpiry_About'|translate }}</p>
+        <h2 class="card-title" dir="auto">{{ title }}</h2>
+        <p dir="auto">{{ 'DomainExpiry_About'|translate }}</p>
         {% if internet %}
             <form method="post" action="{{ linkTo({'module': 'DomainExpiry', 'action': 'check'}) }}">
                 <input type="hidden" name="nonce" value="{{ nonce }}">
                 <button type="submit" class="btn">{{ 'DomainExpiry_CheckNow'|translate }}</button>
             </form>
         {% else %}
-            <p><strong>{{ 'DomainExpiry_NoInternet'|translate }}</strong></p>
+            <p dir="auto"><strong>{{ 'DomainExpiry_NoInternet'|translate }}</strong></p>
         {% endif %}
         <br>
         {% include '@DomainExpiry/_dates.twig' with {rows: rows} only %}
         <br>
-        <p>{{ 'DomainExpiry_WhatIsAsked'|translate }}</p>
+        <p dir="auto">{{ 'DomainExpiry_WhatIsAsked'|translate }}</p>
     </div>
 </div>
 {% endblock %}

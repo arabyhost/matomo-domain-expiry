@@ -172,8 +172,10 @@ later(0)
 check("a renewed domain is quiet again", night() == [] and dates()["shop.example.co.uk"]["domain_expires"][:4] == time.strftime("%Y", time.gmtime(now + 365 * DAY)), dates())
 
 # The pages
-answer = sara.api("DomainExpiry.getExpiry", idSite=99)
-check("a website that is not there gives nothing", answer.get("result") == "error", answer)
+token, sara.token = sara.token, None
+answer = matomo.Browser().api("DomainExpiry.getExpiry", idSite=1)
+check("someone who may not see the website gets nothing", "error" == (answer.get("result") if isinstance(answer, dict) else ""), answer)
+sara.token = token
 sara.open("/index.php?module=Login")
 fields = {name: value for name, value in re.findall(r'name="(form_nonce|form_redirect)"[^>]*value="([^"]*)"', sara.page)}
 sara.open("/index.php?module=Login", {**fields, "form_login": matomo.LOGIN, "form_password": matomo.PASSWORD})
